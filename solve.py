@@ -18,8 +18,10 @@ from print import (
 )
 
 
-def solve(val: str, bonus: bool = False):
+def solve(val: str, flags: set = None):
     """Solve the polynomial equation."""
+    if flags is None:
+        flags = set()
     reduced_form = get_reduced_form(val)
     degree = get_degree(reduced_form)
     print_reduced_form(reduced_form)
@@ -28,9 +30,9 @@ def solve(val: str, bonus: bool = False):
     if degree == 0:
         solve_degree_0(reduced_form)
     elif degree == 1:
-        solve_degree_1(reduced_form, bonus)
+        solve_degree_1(reduced_form, flags)
     elif degree == 2:
-        solve_degree_2(reduced_form, bonus)
+        solve_degree_2(reduced_form, flags)
     else:
         print("The polynomial degree is strictly greater "
               "than 2, I can't solve.")
@@ -45,14 +47,14 @@ def solve_degree_0(reduced_form: dict):
         print("No solution.")
 
 
-def solve_degree_1(reduced_form: dict, bonus: bool = False):
+def solve_degree_1(reduced_form: dict, flags: set):
     """Solve a degree 1 polynomial equation."""
     a = reduced_form.get(1, 0)
     b = reduced_form.get(0, 0)
     solution = -b / a
     print("The solution is:")
     print(format_number(solution))
-    if bonus:
+    if "--step" in flags:
         steps = [
             f"{format_number(a)} * X + ({format_number(b)}) = 0",
             f"{format_number(a)} * X = {format_number(-b)}",
@@ -60,11 +62,12 @@ def solve_degree_1(reduced_form: dict, bonus: bool = False):
             f"X = {format_number(solution)}"
         ]
         print_steps(steps)
+    if "--frac" in flags:
         print("Fractional solution:")
         print(format_solution_fraction(-b, a))
 
 
-def solve_degree_2(reduced_form: dict, bonus: bool = False):
+def solve_degree_2(reduced_form: dict, flags: set):
     """Solve a degree 2 polynomial equation."""
     a = reduced_form.get(2, 0)
     b = reduced_form.get(1, 0)
@@ -117,10 +120,13 @@ def solve_degree_2(reduced_form: dict, bonus: bool = False):
             f"Real part = {real}",
             f"Imaginary magnitude = {imaginary}"
         ])
-    if bonus:
+    if "--step" in flags:
         print_steps(steps)
+    if "--canon" in flags:
         print_canonical_form(a, b, c)
+    if "--facto" in flags:
         print_factorized_form(a, b, c)
+    if "--frac" in flags:
         print_quadratic_fractions(a, b, discriminant)
 
 
@@ -139,7 +145,6 @@ def print_quadratic_fractions(a: float, b: float,
     else:
         if is_rational_sqrt(-discriminant):
             real = format_solution_fraction(-b, 2 * a)
-
             imaginary = format_solution_fraction(
                 sqrt(-discriminant), abs(2 * a)
             )
